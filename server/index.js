@@ -1,7 +1,31 @@
 import { WebSocketServer } from 'ws'
+import { createServer } from 'http'
+import { readFile } from 'fs/promises'
+import { fileURLToPath } from 'url'
+import { dirname, join, extname, normalize } from 'path'
 
 const PORT = process.env.PORT || 8787
-const wss = new WebSocketServer({ port: PORT })
+const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
+const MIME = {
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
+  '.json': 'application/json', '.map': 'application/json', '.woff2': 'font/woff2',
+}
+
+// Serve the built client (dist/) and fall back to index.html for SPA routes.
+const httpServer = createServer(async (req, res) => {
+  const urlPath = decodeURIComponent((req.url || '/').split('?')[0])
+  let filePath = join(DIST, normalize(urlPath))
+  if (!filePath.startsWith(DIST)) { res.writeHead(403); return res.end() } // traversal guard
+  let body
+  try { body = await readFile(filePath) }
+  catch { try { body = await readFile(join(DIST, 'index.html')); filePath = 'index.html' } catch { res.writeHead(404); return res.end('not built') } }
+  res.writeHead(200, { 'content-type': MIME[extname(filePath)] || 'application/octet-stream' })
+  res.end(body)
+})
+
+// WebSocket shares the HTTP server on the /ws path — same origin, same port.
+const wss = new WebSocketServer({ server: httpServer, path: '/ws' })
 
 // --- authoritative world state -------------------------------------------
 // id -> { id, name, x, y, dir, color, ws }
@@ -86,4 +110,4 @@ wss.on('connection', (ws) => {
   })
 })
 
-console.log(`[server] ws listening on :${PORT}`)
+httpServer.listen(PORT, () => console.log(`[server] http + ws listening on :${PORT}`))

@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: virtual-space
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: node server/index.js
+    # Render injects PORT; the server reads process.env.PORT.
+    # The Node server serves the built client (dist/) and the /ws socket on
+    # one port, so no extra env vars are needed.
