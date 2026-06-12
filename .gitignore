@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# build output
+client/dist/
+dist/
+
+# logs
+*.log
+npm-debug.log*
+
+# vite cache
+node_modules/.vite/
+.vite/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# scratch / generated test files
+_*.mjs
+_app.bundle.mjs
