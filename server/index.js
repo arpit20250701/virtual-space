@@ -1,6 +1,6 @@
 import { WebSocketServer } from 'ws'
 
-const PORT = 8787
+const PORT = process.env.PORT || 8787
 const wss = new WebSocketServer({ port: PORT })
 
 // --- authoritative world state -------------------------------------------
